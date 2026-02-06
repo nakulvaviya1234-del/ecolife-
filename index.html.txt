@@ -1,0 +1,118 @@
+<script>
+const ADMIN_EMAIL="nakul.vaviya1234@gmail.com";
+let cart=[], products=[], orders=[];
+let otp="", sales={};
+
+function toggleCart(){
+cartBox.style.display=cartBox.style.display==="block"?"none":"block";
+}
+
+function updateCart(){
+count.innerText=cart.length;
+cartItems.innerHTML="";
+cart.forEach((p,i)=>{
+cartItems.innerHTML+=`<li>${p.name} ₹${p.price}
+<button onclick="cart.splice(${i},1);updateCart()">X</button></li>`;
+});
+}
+
+function adminLogin(){
+const email=prompt("Admin email:");
+if(email===ADMIN_EMAIL){
+adminPanel.style.display="block";
+updateAnalytics();
+}else alert("Access denied");
+}
+
+function addProduct(){
+const div=document.createElement("div");
+div.className="product";
+div.innerHTML=`
+<img src="${pimg.value}">
+<h3>${pname.value}</h3>
+<p class="price">₹${pprice.value}</p>
+<button onclick='addToCart("${pname.value}",${pprice.value})'>Add to Cart</button>
+`;
+products.push({name:pname.value,price:pprice.value,div,sold:0});
+productsDiv.appendChild(div);
+pimg.value=pname.value=pprice.value="";
+}
+
+function addToCart(name,price){
+cart.push({name,price});
+updateCart();
+}
+
+function openCheckout(){
+if(cart.length===0) return alert("Cart empty");
+checkoutForm.style.display="block";
+}
+
+function sendOTP(){
+if(!cname.value||!caddress.value||!cmobile.value)
+return alert("Fill all details");
+otp=Math.floor(100000+Math.random()*900000);
+alert("OTP sent (demo): "+otp);
+otpInput.style.display=verifyBtn.style.display="block";
+}
+
+function verifyOTP(){
+if(otpInput.value==otp){
+const order={
+name:cname.value,
+items:[...cart]
+};
+orders.push(order);
+
+cart.forEach(item=>{
+let p=products.find(x=>x.name===item.name);
+if(p){ p.sold++; sales[p.name]=(sales[p.name]||0)+1; }
+});
+
+cart=[];
+updateCart();
+checkoutForm.style.display="none";
+alert("Order Confirmed ✅");
+updateAnalytics();
+showBestSellers();
+}else alert("Wrong OTP");
+}
+
+function updateAnalytics(){
+let totalOrders=orders.length;
+let totalItems=0;
+let revenue=0;
+
+orders.forEach(o=>{
+o.items.forEach(i=>{
+totalItems++;
+revenue+=Number(i.price);
+});
+});
+
+let best="";
+let max=0;
+for(let k in sales){
+if(sales[k]>max){max=sales[k];best=k;}
+}
+
+analytics.innerHTML=`
+Total Orders: ${totalOrders}<br>
+Total Items Sold: ${totalItems}<br>
+Revenue: ₹${revenue}<br>
+Best Seller: ${best || "N/A"}
+`;
+}
+
+function showBestSellers(){
+products.forEach(p=>{
+if(p.sold>=2 && !p.div.querySelector(".offerBadge")){
+let b=document.createElement("div");
+b.className="offerBadge";
+b.innerText="🔥 Best Seller";
+p.div.appendChild(b);
+}
+});
+comboBox.innerHTML="🎁 Combo Offer: Buy any 2 Best Sellers & get 10% OFF";
+}
+</script>
